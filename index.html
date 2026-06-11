@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الصرافة</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  --a1:#c9973a;--a2:#2a7fa8;
+  --bg:#0b0f1a;--surf:#131929;--card:#1a2236;--brd:#1f2e4a;
+  --txt:#e8eaf0;--mut:#7a8ba8;
+  --bar:linear-gradient(90deg,#c9973a,#2a7fa8);
+  font-family:'Cairo','Segoe UI',sans-serif;
+  background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:80px;
+  transition:background .35s,color .35s;
+}
+body.t-emerald{--a1:#10b981;--a2:#059669;--bg:#071a12;--surf:#0d2b1e;--card:#103322;--brd:#1a4a30;--bar:linear-gradient(90deg,#10b981,#059669)}
+body.t-royal{--a1:#8b5cf6;--a2:#6d28d9;--bg:#0d0b1a;--surf:#160f2e;--card:#1e1540;--brd:#2d1f5e;--bar:linear-gradient(90deg,#8b5cf6,#6d28d9)}
+body.t-crimson{--a1:#ef4444;--a2:#b91c1c;--bg:#1a0b0b;--surf:#2b1212;--card:#361818;--brd:#4a2020;--bar:linear-gradient(90deg,#ef4444,#b91c1c)}
+body.t-ocean{--a1:#06b6d4;--a2:#0284c7;--bg:#040f1a;--surf:#071829;--card:#0a2038;--brd:#0e3050;--bar:linear-gradient(90deg,#06b6d4,#0284c7)}
+body.t-light{--a1:#c9973a;--a2:#2a7fa8;--bg:#f0f4fa;--surf:#fff;--card:#fff;--brd:#dde3ed;--txt:#1a2236;--mut:#6b7a96;--bar:linear-gradient(90deg,#c9973a,#2a7fa8)}
+
+body::before{content:'';display:block;height:3px;background:var(--bar)}
+
+/* NAV TABS */
+nav{
+  background:var(--surf);border-bottom:1px solid var(--brd);
+  position:sticky;top:0;z-index:20;
+}
+.nav-inner{max-width:560px;margin:0 auto;padding:10px 14px 0;display:flex;align-items:center;justify-content:space-between}
+.logo-row{display:flex;align-items:center;gap:8px}
+.logo-icon{font-size:22px}
+.app-name{font-size:19px;font-weight:900;background:var(--bar);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-btns{display:flex;gap:6px}
+.nav-btn{background:var(--card);border:1px solid var(--brd);border-radius:9px;padding:5px 11px;font-family:inherit;font-size:12px;color:var(--mut);cursor:pointer;white-space:nowrap}
+.nav-btn:hover,.nav-btn.active{border-color:var(--a1);color:var(--txt)}
+.tabs{display:flex;gap:0;margin-top:10px}
+.tab{flex:1;text-align:center;padding:8px 4px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.tab.active{color:var(--a1);border-color:var(--a1)}
+
+/* PAGES */
+.page{display:none;max-width:560px;margin:0 auto;padding:0 14px}
+.page.active{display:block}
+
+/* AMOUNT BOX */
+.amount-wrap{margin-top:18px}
+.base-selector{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.base-btn{background:var(--card);border:1px solid var(--brd);border-radius:9px;padding:5px 12px;font-family:inherit;font-size:12px;color:var(--mut);cursor:pointer;transition:all .15s}
+.base-btn.active{background:var(--a1);border-color:var(--a1);color:#fff;font-weight:700}
+.amount-box{background:var(--card);border:1.5px solid var(--brd);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;transition:border-color .2s}
+.amount-box:focus-within{border-color:var(--a1)}
+.base-lbl{font-size:16px;font-weight:700;color:var(--a1);white-space:nowrap;min-width:44px;text-align:center}
+#amountInput{flex:1;background:none;border:none;outline:none;font-family:inherit;font-size:26px;font-weight:700;color:var(--txt);direction:ltr;text-align:left;width:100%}
+#amountInput::placeholder{color:var(--brd)}
+
+/* MODE TOGGLE */
+.mode-row{display:flex;gap:8px;margin-top:10px}
+.mode-btn{flex:1;background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:7px;font-family:inherit;font-size:12px;color:var(--mut);cursor:pointer;text-align:center;transition:all .15s}
+.mode-btn.active{border-color:var(--a2);color:var(--a2);font-weight:700}
+
+/* STATUS */
+.status{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--mut)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut);flex-shrink:0}
+.dot.live{background:#4caf82;animation:pulse 2s infinite}
+.dot.err{background:#e05c5c}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* SEARCH */
+.search-row{display:flex;gap:8px;margin-top:12px}
+#searchInput{flex:1;background:var(--surf);border:1px solid var(--brd);border-radius:12px;padding:9px 13px;font-family:inherit;font-size:14px;color:var(--txt);outline:none;transition:border-color .2s}
+#searchInput:focus{border-color:var(--a2)}
+#searchInput::placeholder{color:var(--mut)}
+.fav-filter{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:9px 13px;font-size:14px;cursor:pointer;white-space:nowrap;color:var(--mut)}
+.fav-filter.on{border-color:var(--a1);color:var(--a1)}
+
+/* SEC LABEL */
+.sec-lbl{margin-top:14px;font-size:11px;color:var(--mut);letter-spacing:.05em}
+
+/* CARDS */
+#cards{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:13px;padding:10px 14px;display:flex;align-items:center;gap:11px;transition:border-color .15s;position:relative}
+.card:hover{border-color:var(--a2)}
+.card-flag{font-size:21px;flex-shrink:0}
+.card-info{flex:1;min-width:0}
+.card-name{font-weight:700;font-size:13px;color:var(--txt)}
+.card-sub{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-right{text-align:left;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.card-val{font-size:18px;font-weight:900;direction:ltr;color:var(--txt);cursor:pointer}
+.card-val:hover{color:var(--a1)}
+.card-rate{font-size:11px;color:var(--mut);direction:ltr;text-align:left}
+.card-actions{display:flex;gap:6px;align-items:center}
+.fav-btn{background:none;border:none;cursor:pointer;font-size:16px;color:var(--mut);padding:2px;line-height:1;transition:transform .15s}
+.fav-btn:hover{transform:scale(1.3)}
+.fav-btn.on{color:#f59e0b}
+.copy-btn{background:none;border:none;cursor:pointer;font-size:13px;color:var(--mut);padding:2px 4px;border-radius:6px;font-family:inherit;transition:all .15s}
+.copy-btn:hover{background:var(--a2)22;color:var(--a2)}
+.share-btn{background:none;border:none;cursor:pointer;font-size:13px;color:var(--mut);padding:2px 4px;border-radius:6px;font-family:inherit;transition:all .15s}
+.share-btn:hover{background:var(--a1)22;color:var(--a1)}
+
+/* TOAST */
+#toast{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--a1);color:#fff;padding:8px 20px;border-radius:20px;
+  font-size:13px;font-weight:600;opacity:0;transition:all .3s;pointer-events:none;z-index:999;white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* SPINNER / ERROR */
+.spinner-wrap{text-align:center;margin-top:50px;color:var(--mut)}
+.spinner{width:34px;height:34px;border:3px solid var(--brd);border-top-color:var(--a1);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err-msg{text-align:center;margin-top:40px;color:#e05c5c;font-size:15px;line-height:1.8}
+
+/* ── TRAVEL CALC PAGE ── */
+.travel-box{margin-top:18px;background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:16px}
+.travel-box h2{font-size:15px;font-weight:700;color:var(--txt);margin-bottom:12px}
+.field-row{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field-row label{font-size:12px;color:var(--mut)}
+.field-row input,.field-row select{background:var(--surf);border:1px solid var(--brd);border-radius:10px;padding:9px 12px;font-family:inherit;font-size:15px;color:var(--txt);outline:none;width:100%}
+.field-row input:focus,.field-row select:focus{border-color:var(--a1)}
+.field-row select option{background:var(--surf)}
+.calc-btn{width:100%;background:var(--a1);border:none;border-radius:11px;padding:12px;font-family:inherit;font-size:15px;font-weight:700;color:#fff;cursor:pointer;margin-top:4px;transition:opacity .15s}
+.calc-btn:hover{opacity:.85}
+.travel-result{margin-top:14px;background:var(--surf);border:1px solid var(--brd);border-radius:12px;padding:14px;display:none}
+.travel-result.show{display:block}
+.travel-result h3{font-size:13px;color:var(--mut);margin-bottom:10px}
+.tr-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--brd)}
+.tr-row:last-child{border-bottom:none}
+.tr-lbl{font-size:13px;color:var(--mut)}
+.tr-val{font-size:16px;font-weight:700;direction:ltr;color:var(--txt)}
+
+/* ── MODAL (theme) ── */
+#modal{display:none;position:fixed;inset:0;z-index:100;background:#00000099;backdrop-filter:blur(4px);align-items:flex-end;justify-content:center}
+#modal.open{display:flex}
+.modal-box{background:var(--surf);border:1px solid var(--brd);border-radius:20px 20px 0 0;padding:20px 16px 36px;width:100%;max-width:560px}
+.modal-title{font-size:15px;font-weight:700;color:var(--txt);text-align:center;margin-bottom:16px}
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.theme-opt{background:var(--card);border:2px solid var(--brd);border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer;transition:border-color .15s,transform .1s}
+.theme-opt:hover{transform:scale(1.04)}
+.theme-opt.active{border-color:var(--a1)}
+.theme-swatch{height:26px;border-radius:8px;margin-bottom:8px}
+.theme-name{font-size:12px;font-weight:600;color:var(--txt)}
+
+/* ATTR */
+.attr{text-align:center;margin-top:22px;font-size:11px;color:var(--brd)}
+.attr a{color:var(--a2);text-decoration:none}
+
+/* OFFLINE BADGE */
+.offline-badge{display:none;background:#e05c5c22;border:1px solid #e05c5c44;border-radius:8px;padding:6px 10px;font-size:11px;color:#e05c5c;text-align:center;margin-top:8px}
+.offline-badge.show{display:block}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- THEME MODAL -->
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-title">🎨 اختر لون التطبيق</div>
+    <div class="theme-grid">
+      <div class="theme-opt active" data-t="" onclick="setTheme(this)">
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#c9973a,#2a7fa8)"></div>
+        <div class="theme-name">ذهبي</div>
+      </div>
+      <div class="theme-opt" data-t="emerald" onclick="setTheme(this)">
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#10b981,#059669)"></div>
+        <div class="theme-name">زمردي</div>
+      </div>
+      <div class="theme-opt" data-t="royal" onclick="setTheme(this)">
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)"></div>
+        <div class="theme-name">ملكي</div>
+      </div>
+      <div class="theme-opt" data-t="crimson" onclick="setTheme(this)">
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#ef4444,#b91c1c)"></div>
+        <div class="theme-name">أحمر</div>
+      </div>
+      <div class="theme-opt" data-t="ocean" onclick="setTheme(this)">
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#06b6d4,#0284c7)"></div>
+        <div class="theme-name">أزرق</div>
+      </div>
+      <div class="theme-opt" data-t="light" onclick="setTheme(this)">
+        <div class="theme-swatch" style="background:linear-gradient(135deg,#f0f4fa,#dde3ed);border:1px solid #ccc"></div>
+        <div class="theme-name">فاتح</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo-row">
+      <span class="logo-icon">🪙</span>
+      <span class="app-name">الصرافة</span>
+    </div>
+    <div class="nav-btns">
+      <button class="nav-btn" onclick="openModal()">🎨 اللون</button>
+    </div>
+  </div>
+  <div class="nav-inner" style="padding-top:0;padding-bottom:0">
+    <div class="tabs" style="width:100%">
+      <div class="tab active" onclick="showTab('convert')">💱 التحويل</div>
+      <div class="tab" onclick="showTab('travel')">✈️ حاسبة السفر</div>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE: CONVERT -->
+<div class="page active" id="page-convert">
+  <div class="amount-wrap">
+
+    <!-- base currency selector -->
+    <div class="base-selector" id="baseSelector">
+      <button class="base-btn active" data-code="egp" onclick="setBase(this)">🇪🇬 ج.م</button>
+      <button class="base-btn" data-code="usd" onclick="setBase(this)">🇺🇸 USD</button>
+      <button class="base-btn" data-code="eur" onclick="setBase(this)">🇪🇺 EUR</button>
+      <button class="base-btn" data-code="sar" onclick="setBase(this)">🇸🇦 SAR</button>
+      <button class="base-btn" data-code="aed" onclick="setBase(this)">🇦🇪 AED</button>
+      <button class="base-btn" data-code="kwd" onclick="setBase(this)">🇰🇼 KWD</button>
+    </div>
+
+    <div class="amount-box">
+      <span class="base-lbl" id="baseLbl">ج.م</span>
+      <input id="amountInput" type="number" min="0" placeholder="100" value="100" oninput="renderCards()"/>
+    </div>
+
+    <!-- mode toggle -->
+    <div class="mode-row">
+      <button class="mode-btn active" id="modeAll" onclick="setMode('all')">🌍 كل العملات</button>
+      <button class="mode-btn" id="modeFav" onclick="setMode('fav')">⭐ المفضلة فقط</button>
+    </div>
+
+    <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">جارٍ التحميل…</span></div>
+    <div class="offline-badge" id="offlineBadge">📴 وضع بدون إنترنت — آخر أسعار محفوظة</div>
+
+    <div class="search-row">
+      <input id="searchInput" placeholder="🔍 ابحث عن دولة أو عملة…" oninput="renderCards()"/>
+    </div>
+
+    <div class="sec-lbl" id="secLbl"></div>
+    <div id="cards"><div class="spinner-wrap"><div class="spinner"></div>جارٍ الاتصال…</div></div>
+    <div class="attr">Rates By <a href="https://github.com/fawazahmed0/exchange-api" target="_blank">fawazahmed0/exchange-api</a></div>
+  </div>
+</div>
+
+<!-- PAGE: TRAVEL -->
+<div class="page" id="page-travel">
+  <div class="travel-box" style="margin-top:18px">
+    <h2>✈️ حاسبة ميزانية السفر</h2>
+
+    <div class="field-row">
+      <label>ميزانيتي الكلية (بالجنيه المصري)</label>
+      <input id="tBudget" type="number" placeholder="10000" value="10000" />
+    </div>
+    <div class="field-row">
+      <label>عدد أيام الرحلة</label>
+      <input id="tDays" type="number" placeholder="7" value="7" min="1"/>
+    </div>
+    <div class="field-row">
+      <label>عملة البلد اللي هسافر عليه</label>
+      <select id="tCurrency"></select>
+    </div>
+
+    <button class="calc-btn" onclick="calcTravel()">احسب الميزانية</button>
+
+    <div class="travel-result" id="tResult">
+      <h3>نتيجة الحساب</h3>
+      <div class="tr-row"><span class="tr-lbl">الميزانية الكلية</span><span class="tr-val" id="tr-total"></span></div>
+      <div class="tr-row"><span class="tr-lbl">ميزانية يومية</span><span class="tr-val" id="tr-daily"></span></div>
+      <div class="tr-row"><span class="tr-lbl">يعادل بالجنيه يومياً</span><span class="tr-val" id="tr-egp-daily"></span></div>
+      <div class="tr-row"><span class="tr-lbl">سعر الصرف</span><span class="tr-val" id="tr-rate"></span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════ DATA ═══════════════ */
+const CURRENCIES=[
+  {code:"usd",flag:"🇺🇸",ar:"دولار أمريكي",country:"الولايات المتحدة"},
+  {code:"eur",flag:"🇪🇺",ar:"يورو",country:"الاتحاد الأوروبي"},
+  {code:"gbp",flag:"🇬🇧",ar:"جنيه إسترليني",country:"المملكة المتحدة"},
+  {code:"sar",flag:"🇸🇦",ar:"ريال سعودي",country:"السعودية"},
+  {code:"aed",flag:"🇦🇪",ar:"درهم إماراتي",country:"الإمارات"},
+  {code:"kwd",flag:"🇰🇼",ar:"دينار كويتي",country:"الكويت"},
+  {code:"qar",flag:"🇶🇦",ar:"ريال قطري",country:"قطر"},
+  {code:"bhd",flag:"🇧🇭",ar:"دينار بحريني",country:"البحرين"},
+  {code:"omr",flag:"🇴🇲",ar:"ريال عُماني",country:"عُمان"},
+  {code:"jod",flag:"🇯🇴",ar:"دينار أردني",country:"الأردن"},
+  {code:"lbp",flag:"🇱🇧",ar:"ليرة لبنانية",country:"لبنان"},
+  {code:"try",flag:"🇹🇷",ar:"ليرة تركية",country:"تركيا"},
+  {code:"jpy",flag:"🇯🇵",ar:"ين ياباني",country:"اليابان"},
+  {code:"cny",flag:"🇨🇳",ar:"يوان صيني",country:"الصين"},
+  {code:"inr",flag:"🇮🇳",ar:"روبية هندية",country:"الهند"},
+  {code:"chf",flag:"🇨🇭",ar:"فرنك سويسري",country:"سويسرا"},
+  {code:"cad",flag:"🇨🇦",ar:"دولار كندي",country:"كندا"},
+  {code:"aud",flag:"🇦🇺",ar:"دولار أسترالي",country:"أستراليا"},
+  {code:"mad",flag:"🇲🇦",ar:"درهم مغربي",country:"المغرب"},
+  {code:"tnd",flag:"🇹🇳",ar:"دينار تونسي",country:"تونس"},
+  {code:"dzd",flag:"🇩🇿",ar:"دينار جزائري",country:"الجزائر"},
+  {code:"iqd",flag:"🇮🇶",ar:"دينار عراقي",country:"العراق"},
+  {code:"lyd",flag:"🇱🇾",ar:"دينار ليبي",country:"ليبيا"},
+  {code:"sdg",flag:"🇸🇩",ar:"جنيه سوداني",country:"السودان"},
+  {code:"sgd",flag:"🇸🇬",ar:"دولار سنغافوري",country:"سنغافورة"},
+  {code:"myr",flag:"🇲🇾",ar:"رينغيت ماليزي",country:"ماليزيا"},
+  {code:"krw",flag:"🇰🇷",ar:"وون كوري",country:"كوريا الجنوبية"},
+  {code:"rub",flag:"🇷🇺",ar:"روبل روسي",country:"روسيا"},
+  {code:"brl",flag:"🇧🇷",ar:"ريال برازيلي",country:"البرازيل"},
+  {code:"zar",flag:"🇿🇦",ar:"راند جنوب أفريقي",country:"جنوب أفريقيا"},
+  {code:"ngn",flag:"🇳🇬",ar:"نيرا نيجيري",country:"نيجيريا"},
+  {code:"pkr",flag:"🇵🇰",ar:"روبية باكستانية",country:"باكستان"},
+  {code:"thb",flag:"🇹🇭",ar:"بات تايلاندي",country:"تايلاند"},
+  {code:"mxn",flag:"🇲🇽",ar:"بيسو مكسيكي",country:"المكسيك"},
+  {code:"sek",flag:"🇸🇪",ar:"كرون سويدي",country:"السويد"},
+  {code:"nok",flag:"🇳🇴",ar:"كرون نرويجي",country:"النرويج"},
+  {code:"dkk",flag:"🇩🇰",ar:"كرون دنماركي",country:"الدنمارك"},
+  {code:"pln",flag:"🇵🇱",ar:"زلوتي بولندي",country:"بولندا"},
+  {code:"hkd",flag:"🇭🇰",ar:"دولار هونغ كونغ",country:"هونغ كونغ"},
+  {code:"nzd",flag:"🇳🇿",ar:"دولار نيوزيلندي",country:"نيوزيلندا"},
+  {code:"idr",flag:"🇮🇩",ar:"روبية إندونيسية",country:"إندونيسيا"},
+  {code:"vnd",flag:"🇻🇳",ar:"دونغ فيتنامي",country:"فيتنام"},
+  {code:"php",flag:"🇵🇭",ar:"بيسو فلبيني",country:"الفلبين"},
+];
+
+/* ═══════════════ STATE ═══════════════ */
+let allRates={};   // rates keyed by base: allRates['egp']['usd']=0.02
+let baseCode='egp';
+let favSet=new Set(JSON.parse(localStorage.getItem('sarrafa-favs')||'[]'));
+let showFavOnly=false;
+
+/* ═══════════════ FORMAT ═══════════════ */
+function fmt(n,short=false){
+  if(n===null||n===undefined||isNaN(n))return'—';
+  if(short){
+    if(n>=1e6) return(n/1e6).toFixed(2)+'M';
+    if(n>=1e3) return(n/1e3).toFixed(1)+'K';
+  }
+  if(n>=10000)return n.toLocaleString('ar-EG',{maximumFractionDigits:0});
+  if(n>=100)  return n.toLocaleString('ar-EG',{maximumFractionDigits:1});
+  if(n>=1)    return n.toLocaleString('ar-EG',{maximumFractionDigits:3});
+  if(n>=0.001)return n.toLocaleString('ar-EG',{maximumFractionDigits:5});
+  return n.toLocaleString('ar-EG',{maximumFractionDigits:7});
+}
+
+/* ═══════════════ RATES ═══════════════ */
+async function fetchBase(code){
+  const urls=[
+    `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/${code}.json`,
+    `https://latest.currency-api.pages.dev/v1/currencies/${code}.json`,
+  ];
+  for(const url of urls){
+    try{
+      const r=await fetch(url);
+      if(!r.ok)continue;
+      const d=await r.json();
+      allRates[code]=d[code];
+      // cache for offline
+      localStorage.setItem('sarrafa-rates-'+code,JSON.stringify({rates:d[code],date:d.date}));
+      return{rates:d[code],date:d.date};
+    }catch(e){continue;}
+  }
+  // try offline cache
+  const cached=localStorage.getItem('sarrafa-rates-'+code);
+  if(cached){const p=JSON.parse(cached);allRates[code]=p.rates;return{...p,offline:true};}
+  return null;
+}
+
+async function loadRates(){
+  const dot=document.getElementById('dot');
+  const txt=document.getElementById('statusTxt');
+  dot.className='dot';
+  txt.textContent='جارٍ التحميل…';
+  const res=await fetchBase(baseCode);
+  if(!res){
+    dot.className='dot err';
+    txt.textContent='تعذّر جلب الأسعار';
+    document.getElementById('cards').innerHTML='<div class="err-msg">⚠️ لا يوجد اتصال ولا بيانات محفوظة</div>';
+    return;
+  }
+  if(res.offline){
+    dot.className='dot err';
+    txt.textContent='آخر أسعار محفوظة (بدون إنترنت)';
+    document.getElementById('offlineBadge').classList.add('show');
+  } else {
+    dot.className='dot live';
+    const d=new Date(res.date);
+    txt.textContent='✅ أسعار حية · '+d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'});
+    document.getElementById('offlineBadge').classList.remove('show');
+  }
+  renderCards();
+}
+
+/* ═══════════════ BASE ═══════════════ */
+const BASE_LABELS={egp:'ج.م',usd:'USD',eur:'EUR',sar:'SAR',aed:'AED',kwd:'KWD'};
+const BASE_FLAGS={egp:'🇪🇬',usd:'🇺🇸',eur:'🇪🇺',sar:'🇸🇦',aed:'🇦🇪',kwd:'🇰🇼'};
+
+function setBase(el){
+  document.querySelectorAll('.base-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  baseCode=el.dataset.code;
+  document.getElementById('baseLbl').textContent=BASE_FLAGS[baseCode]+' '+BASE_LABELS[baseCode];
+  if(allRates[baseCode]) renderCards();
+  else loadRates();
+}
+
+/* ═══════════════ MODE ═══════════════ */
+function setMode(m){
+  showFavOnly=(m==='fav');
+  document.getElementById('modeAll').classList.toggle('active',!showFavOnly);
+  document.getElementById('modeFav').classList.toggle('active',showFavOnly);
+  renderCards();
+}
+
+/* ═══════════════ RENDER ═══════════════ */
+function renderCards(){
+  const amount=parseFloat(document.getElementById('amountInput').value)||0;
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  const rates=allRates[baseCode]||{};
+
+  // filter
+  let list=CURRENCIES.filter(c=>c.code!==baseCode);
+  if(showFavOnly) list=list.filter(c=>favSet.has(c.code));
+  if(q) list=list.filter(c=>c.code.includes(q)||c.ar.includes(q)||c.country.includes(q));
+
+  // sort: favs first
+  list.sort((a,b)=>{
+    const af=favSet.has(a.code)?0:1, bf=favSet.has(b.code)?0:1;
+    return af-bf;
+  });
+
+  document.getElementById('secLbl').textContent=list.length+' عملة'+(showFavOnly?' (المفضلة)':' حول العالم');
+
+  if(!list.length){
+    document.getElementById('cards').innerHTML='<div style="text-align:center;color:var(--mut);margin-top:30px">'+(showFavOnly?'لم تضف عملات للمفضلة بعد — اضغط ⭐ على أي عملة':'لا توجد نتائج')+'</div>';
+    return;
+  }
+
+  document.getElementById('cards').innerHTML=list.map(c=>{
+    const rate=rates[c.code];
+    const converted=rate!=null?amount*rate:null;
+    const isFav=favSet.has(c.code);
+    // for reverse: how much of base = 1 of this currency
+    const reverseRate=rate?1/rate:null;
+    return`<div class="card" id="card-${c.code}">
+      <span class="card-flag">${c.flag}</span>
+      <div class="card-info">
+        <div class="card-name">${c.ar}</div>
+        <div class="card-sub">${c.country} · ${c.code.toUpperCase()}</div>
+        <div class="card-sub" style="margin-top:2px;direction:ltr;text-align:right">
+          1 ${c.code.toUpperCase()} = ${reverseRate?fmt(reverseRate):'-'} ${BASE_LABELS[baseCode]||baseCode.toUpperCase()}
+        </div>
+      </div>
+      <div class="card-right">
+        <div class="card-actions">
+          <button class="fav-btn ${isFav?'on':''}" onclick="toggleFav('${c.code}')" title="مفضلة">${isFav?'⭐':'☆'}</button>
+          <button class="copy-btn" onclick="copyVal('${c.code}','${converted!==null?converted:0}')" title="نسخ">📋</button>
+          <button class="share-btn" onclick="shareVal('${c.code}','${amount}','${converted!==null?converted:0}')" title="مشاركة">📤</button>
+        </div>
+        <div class="card-val" onclick="copyVal('${c.code}','${converted!==null?converted:0}')" title="اضغط للنسخ">
+          ${converted!==null?fmt(converted):'—'}
+        </div>
+        <div class="card-rate">1 ${BASE_LABELS[baseCode]||baseCode.toUpperCase()} = ${rate?rate.toFixed(5):'—'} ${c.code.toUpperCase()}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════ ACTIONS ═══════════════ */
+function toggleFav(code){
+  if(favSet.has(code)) favSet.delete(code);
+  else favSet.add(code);
+  localStorage.setItem('sarrafa-favs',JSON.stringify([...favSet]));
+  renderCards();
+  toast(favSet.has(code)?'✅ أُضيف للمفضلة':'تم الحذف من المفضلة');
+}
+
+function copyVal(code,val){
+  const n=parseFloat(val);
+  const txt=fmt(n)+' '+code.toUpperCase();
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
+  else{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);}
+  toast('📋 تم النسخ: '+txt);
+}
+
+function shareVal(code,amount,val){
+  const c=CURRENCIES.find(x=>x.code===code);
+  const txt=`${fmt(parseFloat(amount))} ${BASE_LABELS[baseCode]||baseCode.toUpperCase()} = ${fmt(parseFloat(val))} ${code.toUpperCase()} ${c?'('+c.ar+')':''}\nعبر تطبيق الصرافة 🪙`;
+  if(navigator.share){navigator.share({text:txt}).catch(()=>{});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(txt);toast('📤 تم نسخ النص للمشاركة');}
+  else toast('📤 '+txt);
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ═══════════════ TRAVEL CALC ═══════════════ */
+function buildTravelSelect(){
+  const sel=document.getElementById('tCurrency');
+  sel.innerHTML=CURRENCIES.map(c=>`<option value="${c.code}">${c.flag} ${c.ar} (${c.code.toUpperCase()})</option>`).join('');
+  sel.value='usd';
+}
+
+function calcTravel(){
+  const budget=parseFloat(document.getElementById('tBudget').value)||0;
+  const days=parseInt(document.getElementById('tDays').value)||1;
+  const tCode=document.getElementById('tCurrency').value;
+  const rates=allRates['egp']||{};
+  const rate=rates[tCode];
+  if(!rate){toast('⚠️ الأسعار لم تُحمَّل بعد');return;}
+  const totalForeign=budget*rate;
+  const dailyForeign=totalForeign/days;
+  const dailyEGP=budget/days;
+  const res=document.getElementById('tResult');
+  const c=CURRENCIES.find(x=>x.code===tCode);
+  const sym=c?c.ar+' '+tCode.toUpperCase():tCode.toUpperCase();
+  document.getElementById('tr-total').textContent=fmt(totalForeign)+' '+tCode.toUpperCase();
+  document.getElementById('tr-daily').textContent=fmt(dailyForeign)+' '+tCode.toUpperCase();
+  document.getElementById('tr-egp-daily').textContent=fmt(dailyEGP)+' ج.م';
+  document.getElementById('tr-rate').textContent='1 ج.م = '+rate.toFixed(5)+' '+tCode.toUpperCase();
+  res.classList.add('show');
+  // ensure EGP rates loaded
+  if(!allRates['egp']) fetchBase('egp').then(()=>calcTravel());
+}
+
+/* ═══════════════ TABS ═══════════════ */
+function showTab(t){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(tb=>tb.classList.remove('active'));
+  document.getElementById('page-'+t).classList.add('active');
+  event.target.classList.add('active');
+  if(t==='travel'&&!allRates['egp']) fetchBase('egp');
+}
+
+/* ═══════════════ THEME ═══════════════ */
+function openModal(){document.getElementById('modal').classList.add('open')}
+function setTheme(el){
+  document.querySelectorAll('.theme-opt').forEach(o=>o.classList.remove('active'));
+  el.classList.add('active');
+  const t=el.dataset.t;
+  document.body.className=t?'t-'+t:'';
+  localStorage.setItem('sarrafa-theme',t);
+  document.getElementById('modal').classList.remove('open');
+}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')});
+(function(){
+  const s=localStorage.getItem('sarrafa-theme');
+  if(s){
+    document.body.className='t-'+s;
+    document.querySelectorAll('.theme-opt').forEach(o=>o.classList.toggle('active',o.dataset.t===s));
+  }
+})();
+
+/* ═══════════════ BOOT ═══════════════ */
+buildTravelSelect();
+loadRates();
+setInterval(loadRates,60*60*1000);
+</script>
+</body>
+</html>
